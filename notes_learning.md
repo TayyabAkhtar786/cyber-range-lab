@@ -583,3 +583,201 @@ A: HTML = rendered in browser (humans see it). JSON = raw data (machines/APIs re
 
 **Q: Why auto-refresh every 10 seconds?**
 A: Analysts need to see alerts as they happen. Waiting is dangerous in security. 10 seconds balances real-time updates with not overwhelming the display.
+
+---
+
+## Phase 2: Part 4 - Attack Log Generators
+
+### Why Generate Fake Attacks?
+
+**Real-world security testing:**
+- Can't use real malware (illegal, dangerous)
+- Can't attack production systems (would break things)
+- Need realistic logs to test detection rules
+
+**Solution: Safe simulation**
+- Generate realistic syslog messages
+- No actual code execution
+- No real attacks
+- Perfect for testing
+
+### The 5 Attack Scenarios
+
+#### 1. SSH Attacks
+**What attackers do:**
+- Brute force passwords (try many passwords fast)
+- Try invalid usernames to find valid accounts
+- Login from suspicious locations
+- Scan for open SSH ports
+
+**Real logs:**
+```
+Failed password for user admin from 192.168.1.100
+Failed password for user admin from 192.168.1.100
+Failed password for user admin from 192.168.1.100
+```
+
+**What we simulate:**
+```python
+def brute_force_attack(username="admin", count=6):
+    for i in range(count):
+        message = "Failed password for user admin from 192.168.1.100"
+        send_to_syslog(message)
+```
+
+**Detection rule catches it:**
+```python
+if count_failed_logins >= 5:
+    alert("SSH_BRUTE_FORCE", severity="HIGH")
+```
+
+#### 2. Privilege Escalation
+**What attackers do:**
+- Use `sudo` to become root (administrator)
+- Access sensitive files (/etc/shadow, database passwords)
+- Modify system configuration
+- Install persistent backdoors
+
+**Real logs:**
+```
+user1 : TTY=pts/0 ; USER=root ; COMMAND=cat /etc/shadow
+```
+
+**Why it's dangerous:**
+- Once attacker is root, they own the entire system
+- Can't be removed without full wipe
+- Can steal all data
+
+#### 3. Malware/Backdoors
+**What attackers do:**
+- Install netcat listener (nc -l) for persistent access
+- Create reverse shells (bash -i /dev/tcp/...)
+- Hide processes (LD_PRELOAD tricks)
+- Add cron jobs for auto-startup
+- Download malware via curl | bash
+
+**Real logs:**
+```
+bash[5678]: COMMAND='nc -l -p 4444 -e /bin/sh'
+```
+
+**Why it's dangerous:**
+- Attacker can connect anytime without credentials
+- Completely remote control of system
+- Very hard to detect (no authentication)
+
+#### 4. Web Attacks
+**What attackers do:**
+- SQL Injection (?id=1' OR '1'='1)
+- Path Traversal (../../etc/passwd)
+- XSS (<script>alert('XSS')</script>)
+- Command Injection (; rm -rf /)
+- File Upload (upload malicious .php)
+
+**Real logs:**
+```
+GET /search?id=1' OR '1'='1 HTTP/1.1
+```
+
+**Why it's dangerous:**
+- Bypass authentication
+- Read/modify database
+- Execute commands on server
+- Steal user data
+
+#### 5. Lateral Movement
+**What attackers do:**
+- Login from unusual/impossible locations
+- Scan network for more servers
+- Enumerate services (find vulnerabilities)
+- Exfiltrate (steal) data to internet
+
+**Real logs:**
+```
+Accepted password for admin from 203.0.113.100 [UNUSUAL: First time from this IP]
+Port scan detected from 203.0.113.101
+```
+
+**Why it's dangerous:**
+- Attacker spreads across network
+- Compromises multiple systems
+- Steals data at scale
+
+### MITRE ATT&CK Framework
+
+Your 5 attacks map to real attacker tactics:
+
+| Attack | MITRE Tactic | Technique |
+|--------|--------------|-----------|
+| SSH Brute Force | Initial Access | Valid Accounts T1078 |
+| Privilege Escalation | Privilege Escalation | Sudo T1548 |
+| Malware | Persistence | Cron Job T1053 |
+| Web Attack | Initial Access | Exploit T1190 |
+| Lateral Movement | Lateral Movement | SSH T1021 |
+
+**Why this matters for jobs:**
+- Employers want to know you understand MITRE ATT&CK
+- Shows you think like attackers
+- Used in real incident response
+
+### How to Read Attack Logs
+
+**SSH Brute Force:**
+```
+Priority: <134>          (facility=16, severity=6)
+Timestamp: Jan 10 15:30:45
+Host: server
+Service: sshd            ← This is SSH daemon
+Message: Failed password for user admin from 192.168.1.100
+```
+
+**Key indicators of attack:**
+- "Failed password" = wrong password tried
+- "from 192.168.1.100" = attacker IP
+- Multiple in short time = brute force
+
+**Sudo Escalation:**
+```
+Priority: <131>          (facility=16, severity=5)
+Host: server
+Service: sudo
+Message: user1 : TTY=pts/0 ; USER=root ; COMMAND=cat /etc/shadow
+```
+
+**Key indicators:**
+- "sudo" = privilege escalation attempt
+- "USER=root" = becoming root
+- "COMMAND=cat /etc/shadow" = what they're trying to do
+
+### Testing Detection Rules
+
+**Step 1: Run Attack Simulator**
+```bash
+python orchestrator.py
+```
+
+**Step 2: Watch Dashboard**
+Real-time alerts appear as logs arrive
+
+**Step 3: Check Database**
+```bash
+sqlite3 siem/siem.db "SELECT rule_name, severity, COUNT(*) FROM alerts GROUP BY rule_name;"
+```
+
+**Expected Results:**
+```
+SSH_BRUTE_FORCE | HIGH | 1
+PRIVILEGE_ESCALATION | MEDIUM | 1
+MALWARE_SIGNATURE | CRITICAL | 2
+```
+
+### Interview Question This Answers
+
+**Q: How would you test a SIEM before production deployment?**
+A: Generate realistic attack scenarios (SSH brute force, privesc, malware) using log simulators. Verify detection rules trigger correctly. Measure false positive/negative rates.
+
+**Q: What's lateral movement?**
+A: After initial compromise, attacker moves across network to other systems. Looks like: unusual IP logins, port scanning, service enumeration, data transfer to internet.
+
+**Q: How do you know if someone's attacking you?**
+A: Look for patterns: multiple failed logins (brute force), sudo without reason (privesc), unknown processes (malware), unusual network traffic (exfil).

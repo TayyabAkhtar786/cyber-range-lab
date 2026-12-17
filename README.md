@@ -240,6 +240,113 @@ curl http://localhost:5000/api/health | python -m json.tool
 - `siem/app.py` - Flask application (5 routes + API endpoints)
 - `siem/templates/dashboard.html` - Dashboard UI (Jinja2 template + CSS)
 
+---
+
+## 🔫 Part 4: Attack Log Generators
+
+Safe, realistic attack simulations to test your SIEM detection rules.
+
+### 5 Attack Scenarios
+
+| Scenario | What It Simulates | Triggers Rule |
+|----------|------------------|--------------|
+| **SSH Attacks** | Brute force, invalid users, suspicious logins | SSH_BRUTE_FORCE |
+| **Privilege Escalation** | Sudo command execution, failed escalation | PRIVILEGE_ESCALATION |
+| **Malware** | Netcat backdoors, reverse shells, cron jobs | MALWARE_SIGNATURE |
+| **Web Attacks** | SQL injection, path traversal, XSS | (logs only) |
+| **Lateral Movement** | Unusual IPs, port scanning, data exfiltration | (alerts only) |
+
+### Test All 5 Attack Scenarios
+
+**Terminal 1: Syslog Server**
+```bash
+python siem/syslog_server.py
+```
+
+**Terminal 2: Flask Dashboard**
+```bash
+python siem/app.py
+```
+
+Then open: **http://localhost:5000**
+
+**Terminal 3: Run All Attacks**
+```bash
+cd log_generator
+python orchestrator.py
+```
+
+Expected: Attacks run, then:
+```
+[1/5] SSH Attacks...
+[+] Sent: Failed password for user admin...
+[+] Sent: Failed password for user admin...
+[+] Sent: Failed password for user admin...
+...
+[2/5] Privilege Escalation Attacks...
+...
+[✓] ALL ATTACK SIMULATIONS COMPLETE
+```
+
+**Watch Dashboard:**
+- Alerts appear in real-time
+- 🔴 RED alerts = CRITICAL/HIGH severity
+- 🟡 YELLOW = MEDIUM
+- Logs populate the table
+
+### Run Individual Attack Scenarios
+
+```bash
+# Just SSH attacks
+python ssh_attacks.py
+
+# Just privilege escalation
+python privesc.py
+
+# Just malware signatures
+python malware.py
+
+# Just web attacks
+python web_attacks.py
+
+# Just lateral movement
+python lateral_movement.py
+```
+
+### Attack Examples
+
+**SSH Brute Force:**
+```
+Failed password for user admin from 192.168.1.100
+Failed password for user admin from 192.168.1.100
+Failed password for user admin from 192.168.1.100
+Failed password for user admin from 192.168.1.100
+Failed password for user admin from 192.168.1.100
+Failed password for user admin from 192.168.1.100
+→ ALERT: SSH_BRUTE_FORCE (HIGH)
+```
+
+**Privilege Escalation:**
+```
+user1 : TTY=pts/0 ; USER=root ; COMMAND=cat /etc/shadow
+→ ALERT: PRIVILEGE_ESCALATION (MEDIUM)
+```
+
+**Malware Signature:**
+```
+bash[5678]: COMMAND='nc -l -p 4444 -e /bin/sh'
+→ ALERT: MALWARE_SIGNATURE (CRITICAL)
+```
+
+### Key Files
+
+- `log_generator/ssh_attacks.py` - SSH scenarios
+- `log_generator/privesc.py` - Sudo escalation
+- `log_generator/malware.py` - Backdoor/reverse shell
+- `log_generator/web_attacks.py` - SQLi, XSS, path traversal
+- `log_generator/lateral_movement.py` - Network reconnaissance
+- `log_generator/orchestrator.py` - Run all scenarios
+
 ## 📁 Project Structure
 
 ```
