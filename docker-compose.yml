@@ -1,9 +1,7 @@
-version: '3.8'
-
 services:
   # Wazuh Manager - The security brain
   wazuh-manager:
-    image: wazuh/wazuh:4.7.0
+    image: wazuh/wazuh-manager-single:4.7.0
     container_name: wazuh-manager
     environment:
       - INDEXER_URL=https://wazuh-indexer:9200

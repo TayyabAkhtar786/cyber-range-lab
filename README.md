@@ -1,65 +1,98 @@
-# 🛡️ Cyber Range Lab - Local Security Detection Lab
+# 🛡️ Cyber Range Lab - Custom Python SIEM
 
-A free, reproducible security lab on your laptop. Simulate cyber attacks, write detection rules, and learn how real SOCs (Security Operations Centers) work.
+A lightweight, custom SIEM built in Python. Learn network programming, databases, and security detection by building a real security tool on your laptop.
 
 ## What Is This?
 
-**Think of it like a security gym:**
-- **Wazuh** = Security guard reading logs
-- **Docker** = Isolated environments (attacks stay contained)
-- **Detection Rules** = Patterns that catch bad behavior
+**Think of it like a security workshop:**
+- **Syslog Server** = Postal worker receiving security messages
+- **SQLite Database** = Filing cabinet storing logs
+- **Detection Rules** = Security guard pattern-matching
+- **Flask Dashboard** = Dashboard to see alerts
 
 You'll:
-1. Generate fake attack logs (safe, no malware)
-2. Send them to Wazuh
-3. Write rules to detect them
-4. See alerts on the dashboard
+1. Build a syslog server (receives logs via UDP)
+2. Write detection rules (Python functions checking for attacks)
+3. Generate fake attack logs (safe simulation)
+4. See alerts on a web dashboard
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- **WSL2** on Windows (or native Linux)
-- **Docker** (install from docker.com)
-- **8GB+ RAM** available
+- **Python 3.8+** (check: `python --version`)
+- **Windows 11** (or WSL2)
+- **8GB RAM** available
 - **Git** (for version control)
 
-### Run the Lab
+### Setup (5 minutes)
 
 ```bash
 # 1. Navigate to lab
 cd cyber-range-lab
 
-# 2. Start containers (first time takes ~2 min)
-docker-compose up -d
+# 2. Install Python dependencies
+pip install -r requirements.txt
 
-# 3. Wait for Wazuh to initialize (check logs)
-docker-compose logs -f wazuh-manager
+# 3. Initialize database
+python siem/database.py
+```
 
-# 4. Open Wazuh dashboard
-# URL: https://localhost
-# Username: admin
-# Password: SecurePassword123 (change this later!)
+### Run Part 1: Syslog Server
+
+```bash
+# Terminal 1: Start the syslog server
+python siem/syslog_server.py
+```
+
+You'll see:
+```
+[Syslog Server] ✓ Listening on 127.0.0.1:10514
+[Syslog Server] Waiting for logs...
 ```
 
 ### Send Test Logs
 
 ```bash
-# Generate fake malicious logs
-python3 python_scripts/generate_logs.py
+# Terminal 2: Send a fake log
+python -c "
+import socket
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.sendto(b'<134>Jan 10 15:30:45 server sshd[1234]: Failed password for user admin from 192.168.1.100', ('127.0.0.1', 10514))
+print('✓ Log sent to syslog server!')
+"
+```
 
-# Send to Wazuh
-# Logs are written to ./logs/ and Wazuh reads them
+The server should print:
+```
+[+] Log #1: server / sshd
+    Message: Failed password for user admin from 192.168.1.100...
+```
+
+### View Logs in Database
+
+```bash
+# See stored logs
+sqlite3 siem/siem.db "SELECT * FROM logs LIMIT 5;"
 ```
 
 ## 📁 Project Structure
 
 ```
 cyber-range-lab/
-├── docker-compose.yml      # Wazuh + indexer + dashboard config
-├── logs/                   # Fake attack logs generated here
-├── python_scripts/         # Scripts to generate attack simulations
-├── wazuh_config/           # Custom Wazuh rules & configs
-├── notes_learning.md       # Learning notes (what we learned)
+├── siem/                   # Your custom SIEM code
+│   ├── __init__.py
+│   ├── database.py         # SQLite setup & queries
+│   ├── syslog_server.py    # UDP log receiver
+│   ├── detector.py         # Detection rules (Phase 2)
+│   ├── app.py              # Flask dashboard (Phase 3)
+│   └── siem.db             # SQLite database (auto-created)
+├── log_generator/          # Attack log generators (Phase 4)
+│   ├── ssh_attacks.py
+│   ├── privesc.py
+│   └── malware.py
+├── logs/                   # Raw log files
+├── requirements.txt        # Python dependencies
+├── notes_learning.md       # Learning notes
 ├── README.md              # This file
 └── .claude/               # Claude Code instructions
 ```
@@ -68,60 +101,65 @@ cyber-range-lab/
 
 | Component | Role | Port |
 |-----------|------|------|
-| **Wazuh Manager** | Receives & analyzes logs | 1514 (syslog) |
-| **Wazuh Indexer** | Stores logs (like database) | 9200 |
-| **Wazuh Dashboard** | Web UI to see alerts | 443 (HTTPS) |
+| **Syslog Server** | Receives logs via UDP | 10514 |
+| **SQLite Database** | Stores logs & alerts | (file-based) |
+| **Flask Dashboard** | Web UI to see alerts | 5000 (Phase 3) |
 
 ## 📚 Learning Path (Phase by Phase)
 
 ### Phase 1: Foundation ✅
-- [x] Docker Compose setup
-- [x] Wazuh containers running
-- [ ] Generate fake logs
+- [x] Project structure
+- [x] Database design (SQLite)
+- [x] Git repository setup
 
-### Phase 2: Log Generation
-- [ ] Create Python script to simulate attack logs
-- [ ] Send to Wazuh
-- [ ] See logs in dashboard
+### Phase 2: Syslog Server 🔄 (In Progress)
+- [x] Part 1: Syslog server receives logs
+- [ ] Part 2: Detection rules (5 patterns)
+- [ ] Part 3: Flask dashboard (web UI)
+- [ ] Part 4: Attack log generators
 
-### Phase 3: Detection Rules
-- [ ] Write Sigma rules (what to detect)
-- [ ] Map to MITRE ATT&CK framework
-- [ ] Test rule accuracy (true/false positives)
+### Phase 3: Testing & Validation
+- [ ] Test server with fake logs
+- [ ] Measure detection accuracy
+- [ ] Create validation report
 
-### Phase 4: Real Detection
-- [ ] 10 production-ready detection rules
-- [ ] Validation report
-- [ ] GitHub documentation
+### Phase 4: GitHub & Portfolio
+- [ ] Push to GitHub (private)
+- [ ] Write professional README
+- [ ] Document lessons learned
 
 ## 🔐 Security Notes
 
-- **Passwords**: Change default credentials in `docker-compose.yml`
-- **Network**: Only expose to localhost (not internet-facing)
+- **Network**: Listens only on localhost (127.0.0.1) - safe
 - **Logs**: Fake only—no real attacks or malware
+- **Database**: Stored locally in `siem/siem.db` - private
 
 ## 🐛 Troubleshooting
 
-### Containers won't start
+### "Port already in use"
 ```bash
-# Check Docker is running
-docker ps
+# Find what's using port 10514
+# Windows: netstat -ano | findstr :10514
+# Linux: lsof -i :10514
 
-# View logs
-docker-compose logs
-
-# Restart
-docker-compose restart
+# Use a different port in syslog_server.py
+# Change: server.port = 10515
 ```
 
-### Can't access dashboard
-- Wait 30 seconds for startup
-- Check HTTPS: `https://localhost` (not http)
-- Verify credentials (admin / SecurePassword123)
+### "ModuleNotFoundError: No module named 'flask'"
+```bash
+# Install dependencies
+pip install -r requirements.txt
+```
 
-### Out of memory
-- Increase Docker memory (Settings > Resources)
-- Reduce replicas in docker-compose.yml
+### "Database locked"
+- Close other terminals using the database
+- Delete `siem/siem.db` and restart (loses data, but fixes lock)
+
+### Python version too old
+- Check: `python --version`
+- Need: Python 3.8 or newer
+- Install from python.org
 
 ## 📖 Resources
 

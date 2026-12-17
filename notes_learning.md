@@ -154,3 +154,137 @@ docker ps
 
 **Last Updated:** Phase 1 Complete
 **Next Phase:** Generate attack logs and send to Wazuh
+
+---
+
+## Phase 2: Python SIEM (Lightweight Alternative)
+
+### Why We Switched From Docker Wazuh to Python SIEM
+
+**Docker Wazuh Issues:**
+- Heavy images (required 4+ GB each)
+- Registry access problems
+- Overkill for learning
+
+**Python SIEM Benefits:**
+- ✅ Lightweight (runs on 8GB)
+- ✅ You write every line (understand everything)
+- ✅ Learn Python (valuable for jobs)
+- ✅ Learn network programming (sockets)
+- ✅ Learn database design (SQLite)
+- ✅ Learn web development (Flask)
+
+### Part 1: Syslog Server
+
+**What is Syslog?**
+
+Syslog is a **standard protocol** for sending log messages across networks.
+
+**Analogy:**
+Think of syslog like a postal system:
+- **Servers** = People writing letters
+- **Syslog** = Standard envelope format
+- **Your server** = Post office (receives and files letters)
+
+**Syslog Message Format:**
+```
+<134>Jan 10 15:30:45 server sshd[1234]: Failed password for user admin from 192.168.1.100
+```
+
+Breaking it down:
+| Part | Meaning |
+|------|---------|
+| `<134>` | Priority (facility=facility_code, severity=code) |
+| `Jan 10 15:30:45` | Timestamp |
+| `server` | Hostname (which computer sent this) |
+| `sshd[1234]` | Service name (sshd=SSH service, 1234=process ID) |
+| `Failed password...` | Actual log message |
+
+**Why Port 514?**
+- Port 514 is officially reserved for syslog (like port 80 for HTTP)
+- UDP protocol (fast, connectionless, good for high-volume logs)
+
+### What Our Code Does
+
+**siem/database.py:**
+- Creates SQLite database (file-based, no server needed)
+- Table 1: `logs` - stores raw syslog messages
+- Table 2: `alerts` - stores detection rule triggers
+- Functions to INSERT and SELECT from tables
+
+**siem/syslog_server.py:**
+1. Create UDP socket (listen for messages)
+2. Bind to 127.0.0.1:10514 (loopback, no special permissions)
+3. Receive syslog messages
+4. Parse the message (extract timestamp, host, service, message)
+5. Store in database
+6. Print to console (for debugging)
+
+**Key Python Concepts:**
+
+```python
+# Create UDP socket
+socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
+# AF_INET = IPv4 addresses
+# SOCK_DGRAM = UDP (Datagram)
+# (vs SOCK_STREAM = TCP)
+
+# Bind to listen
+socket.bind(("127.0.0.1", 10514))
+
+# Receive messages
+data, addr = socket.recvfrom(1024)
+# data = the message (up to 1024 bytes)
+# addr = (sender_ip, sender_port)
+```
+
+### How to Test Part 1
+
+Once you run the server, send a fake log from another terminal:
+
+```bash
+# From PowerShell or Bash, send a syslog message
+python -c "
+import socket
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.sendto(b'<134>Jan 10 15:30:45 server sshd[1234]: Failed password for user admin from 192.168.1.100', ('127.0.0.1', 10514))
+print('Log sent!')
+"
+```
+
+The server should print:
+```
+[+] Log #1: server / sshd
+    Message: Failed password for user admin from 192.168.1.100...
+```
+
+### Database Design: Why SQLite?
+
+**SQLite advantages:**
+- ✅ File-based (no separate database server)
+- ✅ Fast for small-to-medium datasets
+- ✅ Built into Python (no external install)
+- ✅ Perfect for learning
+
+**vs Elasticsearch:**
+- ❌ Requires Java + heavy setup
+- ❌ Overkill for learning
+- ❌ Not beginner-friendly
+
+### Interview Question This Answers
+
+**Q: How do security logs get to the SIEM?**
+A: Via syslog protocol (UDP port 514). Servers send structured messages that the SIEM parses, stores, and analyzes.
+
+**Q: What's the difference between UDP and TCP?**
+A: TCP = reliable, ordered, slower (HTTP uses this). UDP = fast, connectionless, may lose packets (syslog uses this because speed matters).
+
+**Q: Why not just store logs as text files?**
+A: Databases allow fast searching (SELECT WHERE...), filtering, and aggregation. Text files are slow for security analysis.
+
+### What's Next?
+
+Part 2: Detection rules (write Sigma-like rules in Python)
+Part 3: Flask dashboard (visualize alerts)
+Part 4: Attack log generators (send test logs to your server)
