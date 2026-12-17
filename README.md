@@ -75,6 +75,56 @@ The server should print:
 sqlite3 siem/siem.db "SELECT * FROM logs LIMIT 5;"
 ```
 
+---
+
+## 🔍 Part 2: Detection Rules
+
+The detection engine scans logs for suspicious patterns and triggers alerts.
+
+### 5 Detection Rules
+
+| Rule | Detects | Severity |
+|------|---------|----------|
+| SSH_BRUTE_FORCE | 5+ failed SSH logins in 60 sec | HIGH |
+| PRIVILEGE_ESCALATION | Sudo command execution | MEDIUM |
+| UNAUTHORIZED_ACCESS | Access denied (auth failure) | MEDIUM |
+| SUSPICIOUS_SERVICE | Web server running as root | HIGH |
+| MALWARE_SIGNATURE | Netcat backdoor / reverse shell | CRITICAL |
+
+### Test Part 2
+
+```bash
+# Terminal 1: Start syslog server
+python siem/syslog_server.py
+
+# Terminal 2: Send 6 failed SSH login attempts
+for i in {1..6}; do
+  python -c "
+import socket
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+msg = b'<134>Jan 10 15:30:45 server sshd[1234]: Failed password for user admin from 192.168.1.100'
+sock.sendto(msg, ('127.0.0.1', 10514))
+  "
+  sleep 1
+done
+
+# Terminal 3: Run detection
+python siem/detector.py
+```
+
+Expected output:
+```
+[*] Running detection rules...
+[🚨 ALERT] HIGH | SSH_BRUTE_FORCE
+           SSH Brute Force: 6 failed logins for user 'admin'
+```
+
+### View Alerts in Database
+
+```bash
+sqlite3 siem/siem.db "SELECT rule_name, severity, timestamp FROM alerts;"
+```
+
 ## 📁 Project Structure
 
 ```

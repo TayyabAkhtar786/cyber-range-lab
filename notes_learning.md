@@ -288,3 +288,160 @@ A: Databases allow fast searching (SELECT WHERE...), filtering, and aggregation.
 Part 2: Detection rules (write Sigma-like rules in Python)
 Part 3: Flask dashboard (visualize alerts)
 Part 4: Attack log generators (send test logs to your server)
+
+---
+
+## Phase 2: Part 2 - Detection Rules
+
+### What is a Detection Rule?
+
+**Simple definition:**
+A detection rule = Pattern + Threshold + Action
+
+**Example:**
+```
+IF 5+ "Failed password" logs from sshd WITHIN 60 seconds
+THEN Alert: SSH_BRUTE_FORCE with severity HIGH
+```
+
+**Real-world analogy:**
+Like a security guard at a building:
+- **Pattern**: "Person trying to enter without badge"
+- **Threshold**: "More than 5 times"
+- **Action**: "Call police and lock down building"
+
+### The 5 Detection Rules We Built
+
+| Rule | Pattern | Threshold | Severity |
+|------|---------|-----------|----------|
+| **SSH_BRUTE_FORCE** | Multiple failed SSH logins | 5+ in 60 sec | HIGH |
+| **PRIVILEGE_ESCALATION** | Sudo command execution | Any sudo + COMMAND= | MEDIUM |
+| **UNAUTHORIZED_ACCESS** | Access denied messages | "denied" + "auth" | MEDIUM |
+| **SUSPICIOUS_SERVICE** | Web server as root | httpd running as root | HIGH |
+| **MALWARE_SIGNATURE** | Known backdoor commands | nc -l, /bin/bash -i | CRITICAL |
+
+### How Detection Works (Step by Step)
+
+**Step 1: Receive Log**
+```
+<134>Jan 10 15:30:45 server sshd[1234]: Failed password for user admin from 192.168.1.100
+```
+
+**Step 2: Store in Database**
+```
+logs table:
+  id=1
+  timestamp=Jan 10 15:30:45
+  host=server
+  service=sshd
+  message=Failed password for user admin from 192.168.1.100
+```
+
+**Step 3: Run Detection Rules**
+```python
+# Rule: SSH_BRUTE_FORCE
+if service == "sshd" and "Failed password" in message:
+    count_failures += 1
+
+if count_failures >= 5:
+    trigger_alert("SSH_BRUTE_FORCE", "HIGH")
+```
+
+**Step 4: Create Alert**
+```
+alerts table:
+  id=1
+  rule_name=SSH_BRUTE_FORCE
+  severity=HIGH
+  message=SSH Brute Force: 5 failed logins for user 'admin'
+  timestamp=Jan 10 15:35:00
+```
+
+**Step 5: Show to Analyst (You)**
+Dashboard shows: 🚨 HIGH | SSH_BRUTE_FORCE | 5 failed logins for user 'admin'
+
+### Why Pattern-Based Detection?
+
+**Signature-based detection** (what we're doing):
+- ✅ Fast (simple string matching)
+- ✅ No false positives (only matches known patterns)
+- ✅ Easy to understand and audit
+- ✅ Works in real SOCs (Splunk, Wazuh use this)
+
+**Drawback:**
+- ❌ Only catches known attacks (new malware bypasses)
+
+**vs Anomaly-based detection:**
+- ✅ Catches unknown attacks
+- ❌ Lots of false positives (hard to tune)
+- ❌ Requires machine learning
+
+**For this lab: Signature-based is perfect.**
+
+### Rule Code Structure
+
+Each rule is a Python function:
+
+```python
+def rule_ssh_brute_force(logs):
+    # 1. Count matching logs
+    failed_logins = [log for log in logs if "Failed password" in log["message"]]
+    
+    # 2. Check threshold
+    if len(failed_logins) >= 5:
+        # 3. Extract context (which user, how many)
+        message = f"SSH Brute Force: {len(failed_logins)} failed logins"
+        # 4. Return alert
+        return ("HIGH", message, failed_logins[-1]["message"])
+    
+    # No alert
+    return None
+```
+
+### Real Example: SSH Brute Force
+
+**Attack sequence:**
+```
+15:30:45 sshd: Failed password for user admin from 192.168.1.100
+15:30:50 sshd: Failed password for user admin from 192.168.1.100
+15:30:55 sshd: Failed password for user admin from 192.168.1.100
+15:31:00 sshd: Failed password for user admin from 192.168.1.100
+15:31:05 sshd: Failed password for user admin from 192.168.1.100
+15:31:10 sshd: Failed password for user admin from 192.168.1.100  ← ALERT!
+```
+
+**Detection:**
+```
+Count of "Failed password" + "sshd" = 6
+Threshold: >= 5
+Result: ALERT "SSH_BRUTE_FORCE"
+```
+
+### How to Test Rules
+
+```python
+# Create a fake log
+fake_log = {
+    "id": 1,
+    "timestamp": "Jan 10 15:30:45",
+    "host": "server",
+    "service": "sshd",
+    "message": "Failed password for user admin from 192.168.1.100"
+}
+
+# Run detector
+detector = DetectionEngine()
+result = detector.rule_ssh_brute_force([fake_log])
+print(result)  # None (only 1 log, need 5+)
+```
+
+### Interview Question This Answers
+
+**Q: How do detection rules work in a SIEM?**
+A: A rule scans logs for patterns (like "Failed password" + "sshd"). When the pattern threshold is met (e.g., 5+ occurrences), it triggers an alert. This is signature-based detection—fast and accurate for known attacks.
+
+**Q: Why not just alert on every failure?**
+A: False positives. Users naturally fail passwords sometimes. A threshold (5+) means it's intentional brute force, not user mistakes.
+
+**Q: What's the difference between rules and signatures?**
+A: Rules = logic + threshold (e.g., "5+ failures = brute force"). Signatures = exact match (e.g., "netcat command found"). Rules are smarter.
