@@ -445,3 +445,141 @@ A: False positives. Users naturally fail passwords sometimes. A threshold (5+) m
 
 **Q: What's the difference between rules and signatures?**
 A: Rules = logic + threshold (e.g., "5+ failures = brute force"). Signatures = exact match (e.g., "netcat command found"). Rules are smarter.
+
+---
+
+## Phase 2: Part 3 - Flask Dashboard
+
+### What is Flask?
+
+**Simple definition:**
+Flask is a Python web framework. It turns Python code into a website you can view in a browser.
+
+**Analogy:**
+- **Flask** = Restaurant kitchen (prepares food/data)
+- **HTML** = Restaurant menu (what you see)
+- **Browser** = Dining room (where you eat/view)
+
+**Example:**
+```python
+@app.route('/dashboard')
+def dashboard():
+    alerts = get_recent_alerts()  # Get data
+    return render_template('dashboard.html', alerts=alerts)  # Show in browser
+```
+
+This says: "When user visits /dashboard, run this function, get alerts, and show them in dashboard.html"
+
+### How the Dashboard Works
+
+**Flow:**
+```
+1. User opens browser
+2. Types: http://localhost:5000/dashboard
+3. Flask app receives request
+4. Calls: get_recent_alerts() from database
+5. Passes alerts to HTML template
+6. HTML renders: <table with alerts>
+7. Browser shows: Pretty dashboard
+8. Auto-refresh every 10 seconds (JavaScript)
+```
+
+### Dashboard Features
+
+| Feature | What It Shows |
+|---------|---------------|
+| **Stat Cards** | Total alerts, logs, rules active, status |
+| **Recent Alerts** | Last 20 alerts (rule, severity, time) |
+| **Alert Stats** | Count of alerts per rule type |
+| **Raw Logs** | Last 50 logs received from syslog server |
+| **API Endpoints** | JSON data for programmatic access |
+
+### HTML Template (Jinja2)
+
+The dashboard uses **Jinja2 templating** - a way to put Python data into HTML:
+
+```html
+<!-- In Python -->
+alerts = [
+    {'rule_name': 'SSH_BRUTE_FORCE', 'severity': 'HIGH'},
+    {'rule_name': 'MALWARE_SIGNATURE', 'severity': 'CRITICAL'},
+]
+
+<!-- In HTML Template -->
+{% for alert in alerts %}
+    <tr>
+        <td>{{ alert.rule_name }}</td>
+        <td>{{ alert.severity }}</td>
+    </tr>
+{% endfor %}
+```
+
+Output:
+```
+SSH_BRUTE_FORCE | HIGH
+MALWARE_SIGNATURE | CRITICAL
+```
+
+### Routes (URL Endpoints)
+
+Flask **routes** = URLs you can visit:
+
+| URL | Purpose |
+|-----|---------|
+| `http://localhost:5000/` | Home (redirects to /dashboard) |
+| `http://localhost:5000/dashboard` | Main dashboard (HTML) |
+| `http://localhost:5000/api/alerts` | Get alerts as JSON |
+| `http://localhost:5000/api/logs` | Get logs as JSON |
+| `http://localhost:5000/api/stats` | Get statistics as JSON |
+| `http://localhost:5000/api/health` | Check if system is healthy |
+
+**Why JSON APIs?**
+- Dashboard (HTML) = human-readable
+- JSON = machine-readable
+- APIs allow other tools to read your SIEM data
+- Example: Alerting system, automation, mobile apps
+
+### Styling with CSS
+
+The dashboard uses **CSS** for colors and layout:
+
+```css
+.severity-critical {
+    color: #ff0000;  /* Red for CRITICAL alerts */
+    font-weight: bold;
+}
+
+.severity-high {
+    color: #ff8800;  /* Orange for HIGH alerts */
+}
+```
+
+**Color meanings:**
+- 🔴 RED = CRITICAL (immediate action needed)
+- 🟠 ORANGE = HIGH (investigate now)
+- 🟡 YELLOW = MEDIUM (monitor)
+- 🟢 GREEN = LOW (normal)
+
+### Auto-Refresh (JavaScript)
+
+The HTML has JavaScript that auto-refreshes the dashboard every 10 seconds:
+
+```javascript
+// Reload page every 10,000 milliseconds (10 seconds)
+setTimeout(function() {
+    location.reload();
+}, 10000);
+```
+
+This means: **You see new alerts appear in real-time** without manually refreshing.
+
+### Interview Question This Answers
+
+**Q: How would you visualize SIEM data for SOC analysts?**
+A: Build a web dashboard with Flask (or similar framework). Show alerts in tables, real-time stats, and filter options. Keep it simple - analysts need to see threats quickly.
+
+**Q: What's the difference between rendering HTML and returning JSON?**
+A: HTML = rendered in browser (humans see it). JSON = raw data (machines/APIs read it). Same data, different formats.
+
+**Q: Why auto-refresh every 10 seconds?**
+A: Analysts need to see alerts as they happen. Waiting is dangerous in security. 10 seconds balances real-time updates with not overwhelming the display.

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Range SIEM - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #0088ff;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            color: #00ff88;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #0088ff;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0, 136, 255, 0.1);
+            border: 1px solid #0088ff;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            color: #00ff88;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .panel h2 {
+            color: #00ff88;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th {
+            background: rgba(0, 136, 255, 0.2);
+            color: #0088ff;
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #222;
+        }
+
+        tr:hover {
+            background: rgba(0, 136, 255, 0.05);
+        }
+
+        .severity-critical {
+            color: #ff0000;
+            font-weight: bold;
+        }
+
+        .severity-high {
+            color: #ff8800;
+            font-weight: bold;
+        }
+
+        .severity-medium {
+            color: #ffff00;
+        }
+
+        .severity-low {
+            color: #00ff88;
+        }
+
+        .service-sshd {
+            color: #0088ff;
+        }
+
+        .service-httpd {
+            color: #ff8800;
+        }
+
+        .service-sudo {
+            color: #ff00ff;
+        }
+
+        .empty {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .alert-timestamp {
+            color: #888;
+            font-size: 11px;
+        }
+
+        .rule-name {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .message-preview {
+            color: #aaa;
+            font-size: 11px;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .refresh-info {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff88;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .api-links {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .api-link {
+            color: #0088ff;
+            text-decoration: none;
+            font-size: 12px;
+            padding: 5px 10px;
+            border: 1px solid #0088ff;
+            border-radius: 4px;
+        }
+
+        .api-link:hover {
+            background: rgba(0, 136, 255, 0.2);
+        }
+
+        .stats-breakdown {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 136, 255, 0.05);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .stats-breakdown h3 {
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-rule {
+            color: #0088ff;
+        }
+
+        .stat-rule-count {
+            color: #00ff88;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="status-indicator"></span>Cyber Range SIEM Dashboard</h1>
+            <p class="subtitle">Real-time security monitoring and alert management</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Alerts</div>
+                <div class="stat-number">{{ alert_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Logs</div>
+                <div class="stat-number">{{ log_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Rules Active</div>
+                <div class="stat-number">5</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Status</div>
+                <div class="stat-number" style="font-size: 18px; color: #00ff88;">RUNNING</div>
+            </div>
+        </div>
+
+        <div class="api-links">
+            <a href="/api/alerts" class="api-link">📊 API: Alerts (JSON)</a>
+            <a href="/api/logs" class="api-link">📄 API: Logs (JSON)</a>
+            <a href="/api/stats" class="api-link">📈 API: Stats (JSON)</a>
+            <a href="/api/health" class="api-link">🔍 API: Health (JSON)</a>
+        </div>
+
+        <div class="content-grid">
+            <!-- Alerts Panel -->
+            <div class="panel">
+                <h2>🚨 Recent Alerts</h2>
+                {% if alerts %}
+                    <table>
+                        <tr>
+                            <th>Time</th>
+                            <th>Rule</th>
+                            <th>Severity</th>
+                            <th>Details</th>
+                        </tr>
+                        {% for alert in alerts %}
+                            <tr>
+                                <td class="alert-timestamp">{{ alert.detected_at }}</td>
+                                <td class="rule-name">{{ alert.rule_name }}</td>
+                                <td class="severity-{{ alert.severity.lower() }}">{{ alert.severity }}</td>
+                                <td class="message-preview">{{ alert.log_message }}</td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                {% else %}
+                    <div class="empty">No alerts yet. System running normally.</div>
+                {% endif %}
+            </div>
+
+            <!-- Statistics Panel -->
+            <div class="panel">
+                <h2>📊 Alert Statistics</h2>
+                {% if stats %}
+                    <div class="stats-breakdown">
+                        {% for stat in stats %}
+                            <div class="stat-item">
+                                <span class="stat-rule">{{ stat.rule_name }}</span>
+                                <span class="stat-rule-count">{{ stat.count }} alerts</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty">No alert data available.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Logs Panel (Full Width) -->
+        <div class="panel">
+            <h2>📋 Recent Raw Logs</h2>
+            {% if logs %}
+                <table>
+                    <tr>
+                        <th>Time</th>
+                        <th>Host</th>
+                        <th>Service</th>
+                        <th>Message</th>
+                    </tr>
+                    {% for log in logs %}
+                        <tr>
+                            <td class="alert-timestamp">{{ log.timestamp }}</td>
+                            <td><strong>{{ log.host }}</strong></td>
+                            <td class="service-{{ log.service }}">{{ log.service }}</td>
+                            <td class="message-preview">{{ log.message }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                <div class="empty">No logs received yet. Waiting for syslog messages...</div>
+            {% endif %}
+        </div>
+
+        <div class="refresh-info">
+            💡 Tip: Dashboard auto-refreshes every 10 seconds. Keep this open while testing!
+        </div>
+
+        <div class="footer">
+            <p>Cyber Range Lab - Educational SIEM | Built with Python + Flask + SQLite</p>
+            <p>Learn: Syslog Protocol | Detection Rules | Database Queries | Web Development</p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh dashboard every 10 seconds
+        setTimeout(function() {
+            location.reload();
+        }, 10000);
+    </script>
+</body>
+</html>
