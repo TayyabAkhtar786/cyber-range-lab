@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # Wazuh Manager - The security brain
+  wazuh-manager:
+    image: wazuh/wazuh:4.7.0
+    container_name: wazuh-manager
+    environment:
+      - INDEXER_URL=https://wazuh-indexer:9200
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=SecurePassword123
+      - FILEBEAT_SSL_VERIFICATION_MODE=full
+      - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/certs/ca.crt
+      - SSL_CERTIFICATE=/etc/ssl/certs/cert.pem
+      - SSL_KEY=/etc/ssl/certs/key.pem
+      - TLS_API_USERNAME=wazuh-wui
+      - TLS_API_PASSWORD=MySecurePassword123
+      - TLS_API_KEY=c98ad8c3-ec48-493f-a552-9e350617ee12
+    ports:
+      - "1514:1514"    # Syslog port (receives logs)
+      - "1515:1515"    # Auth port
+      - "514:514/udp"  # Syslog UDP
+      - "55000:55000"  # API
+    volumes:
+      - wazuh-api-ssl:/etc/ssl/certs/
+      - wazuh-etc:/var/ossec/etc
+      - wazuh-var:/var/ossec/var
+    networks:
+      - wazuh-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:55000"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Wazuh Indexer - Stores and searches logs (like Elasticsearch)
+  wazuh-indexer:
+    image: wazuh/wazuh-indexer:4.7.0
+    container_name: wazuh-indexer
+    environment:
+      - INDEXER_SECURITY_SSL_HTTP_ENABLED=true
+      - INDEXER_SECURITY_SSL_HTTP_PEMCERT_PATH=/etc/ssl/certs/node1.pem
+      - INDEXER_SECURITY_SSL_HTTP_PEMKEY_PATH=/etc/ssl/certs/node1-key.pem
+      - INDEXER_SECURITY_SSL_HTTP_PEMTRUSTEDCAS_PATH=/etc/ssl/certs/root-ca.pem
+      - CLUSTER_INITIAL_MASTER_NODES=wazuh-indexer
+    ports:
+      - "9200:9200"
+    volumes:
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+    networks:
+      - wazuh-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s https://localhost:9200 -u admin:SecurePassword123 -k | grep -q cluster_name"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Wazuh Dashboard - The UI (see alerts visually)
+  wazuh-dashboard:
+    image: wazuh/wazuh-dashboard:4.7.0
+    container_name: wazuh-dashboard
+    environment:
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=SecurePassword123
+      - WAZUH_API_URL=https://wazuh-manager
+      - WAZUH_API_USERNAME=wazuh-wui
+      - WAZUH_API_PASSWORD=MySecurePassword123
+    ports:
+      - "443:443"
+    volumes:
+      - wazuh-dashboard-ssl:/etc/ssl/certs/
+    networks:
+      - wazuh-net
+    depends_on:
+      - wazuh-manager
+      - wazuh-indexer
+
+networks:
+  wazuh-net:
+    driver: bridge
+
+volumes:
+  wazuh-api-ssl:
+  wazuh-etc:
+  wazuh-var:
+  wazuh-indexer-data:
+  wazuh-dashboard-ssl:

@@ -1,0 +1,40 @@
+# Docker volumes and runtime
+wazuh-api-ssl/
+wazuh-etc/
+wazuh-var/
+wazuh-indexer-data/
+wazuh-dashboard-ssl/
+
+# Logs directory
+logs/*.log
+logs/*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Sensitive
+.claude/settings.local.json
+secrets/
+*.pem
+*.key
