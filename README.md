@@ -1,62 +1,56 @@
-# 🛡️ Cyber Range Lab: Custom Python SIEM
+# Cyber Range Lab: Custom Python SIEM
 
-[![Python 3.8+](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitHub Stars](https://img.shields.io/github/stars/TayyabAkhtar786/cyber-range-lab?style=social)](https://github.com/TayyabAkhtar786/cyber-range-lab)
-[![Detection Rules](https://img.shields.io/badge/Detection%20Rules-10-brightgreen.svg)]()
-[![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-10%20Techniques-red.svg)](https://attack.mitre.org)
+A production-quality SIEM built from scratch to understand real security detection workflows. Not just "installed Wazuh"—this is a fully functional detection engine with 10 Sigma-inspired rules, real-time dashboard, and comprehensive incident response procedures.
 
-> **A production-quality SIEM built from scratch** to understand real security detection workflows. Not just "installed Wazuh"—this is a fully functional detection engine with 10 Sigma-inspired rules, real-time dashboard, and comprehensive incident response procedures.
-
-**⭐ Star this repo if you find it useful!** | **Built by** [@TayyabAkhtar786](https://github.com/TayyabAkhtar786)
+**Built by** [@TayyabAkhtar786](https://github.com/TayyabAkhtar786) | Python 3.8+ | MIT License
 
 ---
 
-## 📑 Table of Contents
+## Table of Contents
 
-- [🎯 Why This Project?](#-why-this-project)
-- [🚀 Quick Start](#-quick-start-5-minutes)
-- [📊 Live Demo Results](#-live-demo-results)
-- [🏗️ System Architecture](#-system-architecture)
-- [🔍 Detection Rules](#-detection-rules-10-total)
-- [📈 Validation Results](#-validation-results)
-- [🎬 Incident Walkthrough](#-incident-walkthrough-ssh-brute-force-attack)
-- [💡 What You'll Learn](#-what-youll-learn)
-- [📁 Project Structure](#-project-structure)
-- [🚀 Next Steps](#-next-steps-future-phases)
-- [📊 For Interview Discussions](#-for-interview-discussions)
+- [Why This Project?](#why-this-project)
+- [Quick Start](#quick-start)
+- [Live Demo Results](#live-demo-results)
+- [System Architecture](#system-architecture)
+- [Detection Rules](#detection-rules-10-total)
+- [Validation Results](#validation-results)
+- [Incident Walkthrough](#incident-walkthrough-ssh-brute-force-attack)
+- [What You'll Learn](#what-youll-learn)
+- [Project Structure](#project-structure)
+- [Next Steps](#next-steps-future-phases)
+- [For Interview Discussions](#for-interview-discussions)
 
 ---
 
-## 🎯 Why This Project?
+## Why This Project?
 
 Most security portfolios look like this:
 ```
-❌ "I installed Wazuh and ran some logs"
-❌ "Generic security dashboard with no detection quality metrics"
-❌ "No understanding of false positives, tuning, or incident workflows"
+X "I installed Wazuh and ran some logs"
+X "Generic security dashboard with no detection quality metrics"
+X "No understanding of false positives, tuning, or incident workflows"
 ```
 
-**This project demonstrates:**
-- ✅ **Custom SIEM architecture** from first principles (not just vendor setup)
-- ✅ **Production-grade detection rules** mapped to MITRE ATT&CK framework
-- ✅ **Real security knowledge** (true positives, false negatives, tuning decisions)
-- ✅ **Full-stack implementation** (Python backend + Flask web UI)
-- ✅ **Professional documentation** (validation reports, architecture diagrams, incident response)
-- ✅ **What actual SOC analysts do** (not just alerts, but investigation workflows)
+This project demonstrates:
+- Custom SIEM architecture from first principles (not just vendor setup)
+- Production-grade detection rules mapped to MITRE ATT&CK framework
+- Real security knowledge (true positives, false negatives, tuning decisions)
+- Full-stack implementation (Python backend + Flask web UI)
+- Professional documentation (validation reports, architecture diagrams, incident response)
+- What actual SOC analysts do (not just alerts, but investigation workflows)
 
-**Result:** HR can't resist. You're not just another engineer—you understand security at a systems level.
+Result: This is what security engineers who understand systems actually build.
 
 ---
 
-## 🚀 Quick Start (5 Minutes)
+## Quick Start
 
 ### Prerequisites
 ```bash
-✓ Python 3.8+
-✓ pip (usually included)
-✓ 50 MB disk space
-✓ Terminal/PowerShell
+- Python 3.8+
+- pip (usually included)
+- 50 MB disk space
+- Terminal/PowerShell
 ```
 
 ### Setup
@@ -91,7 +85,7 @@ python -m siem.detector
 
 ---
 
-## 📊 Live Demo Results
+## Live Demo Results
 
 ### Dashboard Showing Real-Time Detection
 
@@ -99,18 +93,18 @@ The SIEM dashboard displays real-time security alerts with a professional dark-m
 
 **Dashboard Overview:**
 ```
-✓ 3 Alerts Generated (Attacks Detected)
-✓ 45 Logs Processed (5 Attack Scenarios)  
-✓ 5 Active Detection Rules (10 Total Available)
-✓ System Status: RUNNING 🟢
-✓ API Endpoints Available (JSON output)
+- 3 Alerts Generated (Attacks Detected)
+- 45 Logs Processed (5 Attack Scenarios)  
+- 5 Active Detection Rules (10 Total Available)
+- System Status: RUNNING
+- API Endpoints Available (JSON output)
 ```
 
 **Key Metrics:**
-- **Total Alerts:** 3 (from live attack simulations)
-- **Total Logs:** 45 (from 5 attack scenarios)
-- **Rules Active:** 5 (5 more available, 10 total)
-- **Status:** RUNNING (Real-time monitoring active)
+- Total Alerts: 3 (from live attack simulations)
+- Total Logs: 45 (from 5 attack scenarios)
+- Rules Active: 5 (5 more available, 10 total)
+- Status: RUNNING (Real-time monitoring active)
 
 ### Real-Time Alert Detection
 
@@ -119,12 +113,12 @@ Detected attacks are displayed with timestamps, rule names, severity levels, and
 
 | Time | Rule | Severity | Detection |
 |------|------|----------|-----------|
-| 2026-12-18 05:37:56 | **MALWARE_SIGNATURE** | 🔴 CRITICAL | Potential backdoor command detected |
-| 2026-12-18 05:37:56 | **PRIVILEGE_ESCALATION** | 🟡 MEDIUM | User attempted sudo execution |
-| 2026-12-18 05:37:56 | **SSH_BRUTE_FORCE** | 🟠 HIGH | 6 failed logins for user 'admin' |
+| 2026-12-18 05:37:56 | MALWARE_SIGNATURE | CRITICAL | Potential backdoor command detected |
+| 2026-12-18 05:37:56 | PRIVILEGE_ESCALATION | MEDIUM | User attempted sudo execution |
+| 2026-12-18 05:37:56 | SSH_BRUTE_FORCE | HIGH | 6 failed logins for user 'admin' |
 
 **Key Features:**
-- Color-coded severity (🔴 CRITICAL, 🟡 MEDIUM, 🟠 HIGH)
+- Color-coded severity (CRITICAL, MEDIUM, HIGH)
 - Timestamp for each detection
 - Rule name and detection details
 - Auto-refresh every 10 seconds
@@ -133,9 +127,9 @@ Detected attacks are displayed with timestamps, rule names, severity levels, and
 
 **Detection Rule Breakdown:**
 ```
-MALWARE_SIGNATURE      ................. 1 alert  🔴
-PRIVILEGE_ESCALATION   ................. 1 alert  🟡
-SSH_BRUTE_FORCE        ................. 1 alert  🟠
+MALWARE_SIGNATURE      ................. 1 alert
+PRIVILEGE_ESCALATION   ................. 1 alert
+SSH_BRUTE_FORCE        ................. 1 alert
 ```
 
 Shows alert distribution across all 10 detection rules.
@@ -162,7 +156,7 @@ Shows:
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ### High-Level Overview
 ```
@@ -199,7 +193,7 @@ Step 4: Alert Storage
 
 Step 5: Visualization (Flask Dashboard)
    └─ Queries database for recent alerts
-   └─ Displays with color-coded severity (🔴 CRITICAL, 🟡 MEDIUM, 🟠 HIGH)
+   └─ Displays with color-coded severity ( CRITICAL,  MEDIUM,  HIGH)
    └─ Auto-refreshes every 10 seconds
    └─ Provides API endpoints for integrations
 ```
@@ -208,16 +202,16 @@ Step 5: Visualization (Flask Dashboard)
 
 ---
 
-## 🔍 Detection Rules (10 Total)
+## Detection Rules (10 Total)
 
 ### Critical & High Severity
 
 | ID | Rule | MITRE ID | Pattern | Severity | Test Result |
 |----|------|----------|---------|----------|------------|
-| 1 | **SSH_BRUTE_FORCE** | T1110.001 | 5+ failed logins in 60s | HIGH | ✅ TESTED |
-| 2 | **MALWARE_SIGNATURE** | T1140 | Netcat listener, reverse shell | CRITICAL | ✅ TESTED |
-| 5 | **SUSPICIOUS_SERVICE** | T1547.014 | Web server running as root | HIGH | ⚠️ TUNING |
-| 8 | **REPEATED_AUTH_FAILURE** | T1110 | 10+ auth failures across services | HIGH | ⚠️ TUNING |
+| 1 | **SSH_BRUTE_FORCE** | T1110.001 | 5+ failed logins in 60s | HIGH |  TESTED |
+| 2 | **MALWARE_SIGNATURE** | T1140 | Netcat listener, reverse shell | CRITICAL |  TESTED |
+| 5 | **SUSPICIOUS_SERVICE** | T1547.014 | Web server running as root | HIGH |  TUNING |
+| 8 | **REPEATED_AUTH_FAILURE** | T1110 | 10+ auth failures across services | HIGH |  TUNING |
 | 9 | **SUSPICIOUS_PROCESS** | T1047 | nmap, tcpdump, hydra execution | HIGH | 🆕 |
 | 10 | **DATA_EXFILTRATION** | T1041 | Large outbound, /etc/passwd access | CRITICAL | 🆕 |
 
@@ -234,7 +228,7 @@ Step 5: Visualization (Flask Dashboard)
 
 ---
 
-## 📈 Validation Results
+## Validation Results
 
 ### Detection Quality Metrics
 
@@ -262,11 +256,11 @@ Step 5: Visualization (Flask Dashboard)
 
 | Attack Scenario | Logs Generated | Alerts | Detection | Status |
 |-----------------|-----------------|--------|-----------|--------|
-| **SSH Brute Force** | 9 logs | 1 alert | SSH_BRUTE_FORCE (HIGH) | ✅ TP |
-| **Privilege Escalation** | 7 logs | 1 alert | PRIVILEGE_ESCALATION (MEDIUM) | ✅ TP |
-| **Malware Signatures** | 6 logs | 1 alert | MALWARE_SIGNATURE (CRITICAL) | ✅ TP |
-| **Web Attacks** | 5 logs | 0 alerts | (Rules exist, need payload tuning) | ⚠️ FN |
-| **Lateral Movement** | 5 logs | 0 alerts | (Rules exist, threshold too high) | ⚠️ FN |
+| **SSH Brute Force** | 9 logs | 1 alert | SSH_BRUTE_FORCE (HIGH) |  TP |
+| **Privilege Escalation** | 7 logs | 1 alert | PRIVILEGE_ESCALATION (MEDIUM) |  TP |
+| **Malware Signatures** | 6 logs | 1 alert | MALWARE_SIGNATURE (CRITICAL) |  TP |
+| **Web Attacks** | 5 logs | 0 alerts | (Rules exist, need payload tuning) |  FN |
+| **Lateral Movement** | 5 logs | 0 alerts | (Rules exist, threshold too high) |  FN |
 
 **TP** = True Positive (correctly detected)  
 **FN** = False Negative (missed detection, requires tuning)
@@ -275,7 +269,7 @@ Step 5: Visualization (Flask Dashboard)
 
 ---
 
-## 🎬 Incident Walkthrough: SSH Brute Force Attack
+## Incident Walkthrough: SSH Brute Force Attack
 
 ### The Scenario
 An attacker attempts to break into the server via SSH brute force from IP `10.0.1.100`.
@@ -328,7 +322,7 @@ VALUES ('2026-12-18 10:29:26', 'SSH_BRUTE_FORCE', 'HIGH', 'SSH Brute Force: 6 fa
 
 **Step 5: Dashboard Update** (Real-time display)
 ```
-🔴 HIGH | SSH_BRUTE_FORCE
+ HIGH | SSH_BRUTE_FORCE
    SSH Brute Force: 6 failed logins for user 'admin'
    [Attacker IP: 10.0.1.100]
 ```
@@ -352,7 +346,7 @@ A: Detection latency: <1 second (automated, not manual review)
 
 ---
 
-## 💡 What You'll Learn
+## What You'll Learn
 
 ### Python Fundamentals
 - `socket` module (UDP network communication)
@@ -384,7 +378,7 @@ A: Detection latency: <1 second (automated, not manual review)
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 cyber-range-lab/
@@ -418,14 +412,14 @@ cyber-range-lab/
 │   ├── INCIDENT_WALKTHROUGH.md           # Step-by-step attack detection
 │   └── notes_learning.md                 # Phase 1 lessons learned
 │
-└── 🔧 Configuration
+└── Configuration
     └── .claude/                          # Claude Code instructions
         └── instructions.md               # Lab development notes
 ```
 
 ---
 
-## 🔧 API Endpoints
+## API Endpoints
 
 The Flask dashboard exposes JSON APIs for integrations:
 
@@ -460,7 +454,7 @@ curl http://localhost:5000/api/health | python -m json.tool
 
 ---
 
-## 🚀 Next Steps (Future Phases)
+## Next Steps (Future Phases)
 
 ### Phase 3: Alert Correlation
 - Chain multiple attacks: SSH brute force → sudo escalation → data exfil = **INCIDENT**
@@ -484,7 +478,7 @@ curl http://localhost:5000/api/health | python -m json.tool
 
 ---
 
-## 📊 For Interview Discussions
+## For Interview Discussions
 
 ### "Walk us through how your SIEM detects an attack"
 *You can now give a 5-minute technical walkthrough using INCIDENT_WALKTHROUGH.md*
@@ -504,7 +498,7 @@ curl http://localhost:5000/api/health | python -m json.tool
 
 ---
 
-## 🔐 Security Notes
+## Security Notes
 
 - **Network isolation:** Listens only on `127.0.0.1` (localhost)
 - **No real data:** All logs and attacks are simulated
@@ -513,7 +507,7 @@ curl http://localhost:5000/api/health | python -m json.tool
 
 ---
 
-## 📚 Learning Resources
+## Learning Resources
 
 - **MITRE ATT&CK Framework:** https://attack.mitre.org
 - **Sigma Rules (Detection as Code):** https://github.com/SigmaHQ/sigma
@@ -524,7 +518,7 @@ curl http://localhost:5000/api/health | python -m json.tool
 
 ---
 
-## ❓ Troubleshooting
+## Troubleshooting
 
 ### "Port 10514 already in use"
 ```bash
@@ -558,25 +552,25 @@ python --version  # Need 3.8+
 
 ---
 
-## 📞 Questions?
+## Questions?
 
 This project demonstrates:
-- ✅ Full-stack security engineering (backend + frontend)
-- ✅ Production-quality code (error handling, logging, schema)
-- ✅ Security domain expertise (MITRE ATT&CK, incident response)
-- ✅ Communication skills (documented at every level)
+-  Full-stack security engineering (backend + frontend)
+-  Production-quality code (error handling, logging, schema)
+-  Security domain expertise (MITRE ATT&CK, incident response)
+-  Communication skills (documented at every level)
 
 **Perfect talking points for:** Security Engineer, SOC Analyst, Incident Response, Threat Intelligence roles.
 
 ---
 
-## 📄 License
+## License
 
 MIT License - Use freely for learning and portfolios
 
 ---
 
-## 👨‍💻 Author
+## Author
 
 **Tayyab Akhtar** - Security Engineering
 
@@ -586,6 +580,6 @@ Built to demonstrate custom SIEM architecture, detection engineering principles,
 
 **Last Updated:** 2026-12-18  
 **Version:** Phase 2 Complete (10 rules, full validation)  
-**Status:** ✅ Production-Ready
+**Status:**  Production-Ready
 
 **GitHub:** [@TayyabAkhtar786](https://github.com/TayyabAkhtar786)
