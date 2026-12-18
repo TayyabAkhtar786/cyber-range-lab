@@ -93,6 +93,8 @@ The SIEM dashboard displays real-time security alerts with a professional dark-m
 
 **Dashboard Overview:**
 ```
+<img width="950" height="246" alt="Screenshot 2026-12-18 105324" src="https://github.com/user-attachments/assets/0436ad95-3c49-4119-9b04-44870e6038f5" />
+
 - 3 Alerts Generated (Attacks Detected)
 - 45 Logs Processed (5 Attack Scenarios)  
 - 5 Active Detection Rules (10 Total Available)
@@ -110,6 +112,8 @@ The SIEM dashboard displays real-time security alerts with a professional dark-m
 
 **Recent Alerts Table (Live):**
 Detected attacks are displayed with timestamps, rule names, severity levels, and descriptions:
+<img width="451" height="268" alt="Screenshot 2026-12-18 105350" src="https://github.com/user-attachments/assets/797c6fc8-9295-4697-8528-f26f7381ca25" />
+
 
 | Time | Rule | Severity | Detection |
 |------|------|----------|-----------|
@@ -127,6 +131,8 @@ Detected attacks are displayed with timestamps, rule names, severity levels, and
 
 **Detection Rule Breakdown:**
 ```
+<img width="460" height="251" alt="Screenshot 2026-12-18 105405" src="https://github.com/user-attachments/assets/ab1540ab-d984-442f-9833-54186bf7a2c6" />
+
 MALWARE_SIGNATURE      ................. 1 alert
 PRIVILEGE_ESCALATION   ................. 1 alert
 SSH_BRUTE_FORCE        ................. 1 alert
@@ -138,6 +144,8 @@ Shows alert distribution across all 10 detection rules.
 
 **Recent Log Messages (Last 50):**
 Displays all incoming syslog messages from attack simulations:
+<img width="939" height="475" alt="Screenshot 2026-12-18 105425" src="https://github.com/user-attachments/assets/209eab6e-ebd3-4b06-ba31-4ebbdf30263d" />
+
 
 ```
 Dec 18 10:30:36 | firewall | fw_rules | Suspicious outbound: 10.0.1.50 -> 203.0.113.104:443...
