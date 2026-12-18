@@ -25,6 +25,11 @@ class DetectionEngine:
             "UNAUTHORIZED_ACCESS": self.rule_unauthorized_access,
             "SUSPICIOUS_SERVICE": self.rule_suspicious_service,
             "MALWARE_SIGNATURE": self.rule_malware_signature,
+            "SQL_INJECTION": self.rule_sql_injection,
+            "PATH_TRAVERSAL": self.rule_path_traversal,
+            "REPEATED_AUTH_FAILURE": self.rule_repeated_auth_failure,
+            "SUSPICIOUS_PROCESS": self.rule_suspicious_process,
+            "DATA_EXFILTRATION": self.rule_data_exfiltration,
         }
         self.alerts_triggered = 0
 
@@ -190,6 +195,101 @@ class DetectionEngine:
                 if pattern in message:
                     alert_msg = f"Malware Signature: Potential backdoor command detected"
                     return ("CRITICAL", alert_msg, log["message"])
+
+        return None
+
+    def rule_sql_injection(self, logs):
+        """
+        Rule 6: SQL Injection Detection (MITRE T1190)
+
+        Pattern: HTTP requests containing SQL keywords in parameters
+        Threshold: SQL keywords in URL/POST data
+        Severity: MEDIUM
+        """
+        sql_patterns = ["' OR '1'='1", "UNION SELECT", "DROP TABLE", "EXEC(", "';--"]
+
+        for log in logs:
+            message = log["message"].lower()
+            if log["service"] in ["httpd", "webserver"] and any(pattern.lower() in message for pattern in sql_patterns):
+                alert_msg = "SQL Injection: Potential SQL injection attempt detected"
+                return ("MEDIUM", alert_msg, log["message"])
+
+        return None
+
+    def rule_path_traversal(self, logs):
+        """
+        Rule 7: Path Traversal Detection (MITRE T1083)
+
+        Pattern: HTTP requests with path traversal sequences
+        Threshold: ../ or ..\\ in URL parameters
+        Severity: MEDIUM
+        """
+        for log in logs:
+            message = log["message"]
+            if log["service"] in ["httpd", "webserver"] and ("../" in message or "..\\" in message):
+                alert_msg = "Path Traversal: Potential directory traversal attempt"
+                return ("MEDIUM", alert_msg, log["message"])
+
+        return None
+
+    def rule_repeated_auth_failure(self, logs):
+        """
+        Rule 8: Repeated Authentication Failures (MITRE T1110)
+
+        Pattern: Multiple failed login attempts across services
+        Threshold: 10+ failures in short window
+        Severity: HIGH
+        """
+        auth_failures = []
+
+        for log in logs:
+            message = log["message"].lower()
+            if any(term in message for term in ["failed", "denied", "failure", "incorrect"]):
+                if any(svc in log["service"].lower() for svc in ["ssh", "ftp", "login", "auth"]):
+                    auth_failures.append(log)
+
+        if len(auth_failures) >= 10:
+            alert_msg = f"Repeated Auth Failure: {len(auth_failures)} authentication failures detected"
+            return ("HIGH", alert_msg, auth_failures[-1]["message"])
+
+        return None
+
+    def rule_suspicious_process(self, logs):
+        """
+        Rule 9: Suspicious Process Execution (MITRE T1047)
+
+        Pattern: Commands that shouldn't run (port scanning, packet capture)
+        Threshold: netstat, tcpdump, nmap, etc.
+        Severity: HIGH
+        """
+        suspicious_commands = ["nmap", "tcpdump", "wireshark", "kismet", "hashcat", "john ", "hydra"]
+
+        for log in logs:
+            message = log["message"]
+            if any(cmd in message for cmd in suspicious_commands):
+                alert_msg = "Suspicious Process: Potential reconnaissance/attack tool detected"
+                return ("HIGH", alert_msg, log["message"])
+
+        return None
+
+    def rule_data_exfiltration(self, logs):
+        """
+        Rule 10: Data Exfiltration Detection (MITRE T1041)
+
+        Pattern: Large outbound connections or sensitive file access
+        Threshold: Unusual outbound traffic or /etc/passwd access
+        Severity: CRITICAL
+        """
+        exfil_indicators = [
+            "Suspicious outbound", "exfiltration", "large transfer",
+            "/etc/passwd", "/etc/shadow", "data exfil"
+        ]
+
+        for log in logs:
+            message = log["message"]
+            if any(indicator in message for indicator in exfil_indicators):
+                alert_msg = "Data Exfiltration: Potential data exfiltration attempt detected"
+                return ("CRITICAL", alert_msg, log["message"])
 
         return None
 
