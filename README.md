@@ -92,8 +92,9 @@ python -m siem.detector
 The SIEM dashboard displays real-time security alerts with a professional dark-mode interface:
 
 **Dashboard Overview:**
-```
 <img width="950" height="246" alt="Screenshot 2026-12-18 105324" src="https://github.com/user-attachments/assets/0436ad95-3c49-4119-9b04-44870e6038f5" />
+
+```
 
 - 3 Alerts Generated (Attacks Detected)
 - 45 Logs Processed (5 Attack Scenarios)  
@@ -130,8 +131,9 @@ Detected attacks are displayed with timestamps, rule names, severity levels, and
 ### Alert Statistics
 
 **Detection Rule Breakdown:**
-```
 <img width="460" height="251" alt="Screenshot 2026-12-18 105405" src="https://github.com/user-attachments/assets/ab1540ab-d984-442f-9833-54186bf7a2c6" />
+
+```
 
 MALWARE_SIGNATURE      ................. 1 alert
 PRIVILEGE_ESCALATION   ................. 1 alert
