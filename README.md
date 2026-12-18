@@ -238,6 +238,102 @@ Step 5: Visualization (Flask Dashboard)
 
 ---
 
+## Live Test Results - Real Console Output
+
+### Syslog Server Processing Attacks
+
+Syslog server receives and logs attack payloads in real-time:
+
+```
+============================================================
+CYBERSECURITY LAB - SYSLOG SERVER
+============================================================
+[*] Initializing database...
+[DB] Tables created successfully
+[*] Starting syslog server...
+
+[Syslog Server] ✓ listening on 127.0.0.1:10514
+[Syslog Server] Waiting for logs...
+
+[+] Log #1: server / sshd
+    Message: Failed password for user admin from 10.0.0.50 port 22 ssh2...
+
+[+] Log #2: server / sshd
+    Message: Failed password for user admin from 10.0.0.50 port 22 ssh2...
+
+[+] Log #3: server / sshd
+    Message: Failed password for user admin from 10.0.0.50 port 22 ssh2...
+
+[+] Log #4: server / sshd
+    Message: Failed password for user admin from 10.0.0.50 port 22 ssh2...
+
+[+] Log #5: server / sshd
+    Message: Failed password for user admin from 10.0.0.50 port 22 ssh2...
+
+[+] Log #6: server / sshd
+    Message: Failed password for user admin from 10.0.0.50 port 22 ssh2...
+```
+
+### Attack Simulation - 6 SSH Brute Force Attempts
+
+```
+SSH ATTACK SIMULATION
+============================================================
+
+[*] Simulating SSH Brute Force: 6 attempts for user 'admin'
+[+] Sent: <134>Dec 18 11:38:44 server sshd[1234]: Failed password for user admin from 10.0...
+[+] Sent: <134>Dec 18 11:38:45 server sshd[1234]: Failed password for user admin from 10.0...
+[+] Sent: <134>Dec 18 11:38:47 server sshd[1234]: Failed password for user admin from 10.0...
+[+] Sent: <134>Dec 18 11:38:48 server sshd[1234]: Failed password for user admin from 10.0...
+[+] Sent: <134>Dec 18 11:38:50 server sshd[1234]: Failed password for user admin from 10.0...
+[+] Sent: <134>Dec 18 11:38:51 server sshd[1234]: Failed password for user admin from 10.0...
+
+[*] Simulating Invalid Username Attempts: 3 attempts
+[+] Sent: <134>Dec 18 11:38:52 server sshd[1234]: Invalid user user_backup from 192.168.1...
+[+] Sent: <134>Dec 18 11:38:53 server sshd[1234]: Invalid user user_backup from 192.168.1...
+[+] Sent: <134>Dec 18 11:38:55 server sshd[1234]: Invalid user test123 from 192.168.1.105...
+
+[*] Simulating Successful Login from Suspicious IP
+[+] Sent: <132>Dec 18 11:38:58 server sshd[2456]: Accepted password for admin from 203.0.1...
+
+[✓] SSH attack simulation complete
+```
+
+### Detection Engine - 7 Alerts Triggered
+
+The detection engine scans logs and triggers alerts for multiple attack patterns:
+
+```
+[*] Running detection rules...
+
+[🚨 ALERT] HIGH | SSH_BRUTE_FORCE
+           SSH Brute Force: 12 failed logins for user 'admin'
+
+[🚨 ALERT] MEDIUM | PRIVILEGE_ESCALATION
+           Privilege Escalation: User attempted sudo execution
+
+[🚨 ALERT] CRITICAL | MALWARE_SIGNATURE
+           Malware Signature: Potential backdoor command detected
+
+[🚨 ALERT] MEDIUM | SQL_INJECTION
+           SQL Injection: Potential SQL injection attempt detected
+
+[🚨 ALERT] MEDIUM | PATH_TRAVERSAL
+           Path Traversal: Potential directory traversal attempt
+
+[🚨 ALERT] HIGH | REPEATED_AUTH_FAILURE
+           Repeated Auth Failure: 12 authentication failures detected
+
+[🚨 ALERT] CRITICAL | DATA_EXFILTRATION
+           Data Exfiltration: Potential data exfiltration attempt detected
+
+[*] Scan complete. Alerts triggered: 7
+
+Total alerts: 7
+```
+
+---
+
 ## Validation Results
 
 ### Detection Quality Metrics
