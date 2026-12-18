@@ -1,8 +1,32 @@
 # 🛡️ Cyber Range Lab: Custom Python SIEM
 
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub Stars](https://img.shields.io/github/stars/TayyabAkhtar786/cyber-range-lab?style=social)](https://github.com/TayyabAkhtar786/cyber-range-lab)
+[![Detection Rules](https://img.shields.io/badge/Detection%20Rules-10-brightgreen.svg)]()
+[![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-10%20Techniques-red.svg)](https://attack.mitre.org)
+
 > **A production-quality SIEM built from scratch** to understand real security detection workflows. Not just "installed Wazuh"—this is a fully functional detection engine with 10 Sigma-inspired rules, real-time dashboard, and comprehensive incident response procedures.
 
 **Portfolio Project | Month 1 Foundations | Cybersecurity Career Track**
+
+**⭐ Star this repo if you find it useful!** | **📧 Contact:** [@TayyabAkhtar786](https://github.com/TayyabAkhtar786)
+
+---
+
+## 📑 Table of Contents
+
+- [🎯 Why This Project?](#-why-this-project)
+- [🚀 Quick Start](#-quick-start-5-minutes)
+- [📊 Live Demo Results](#-live-demo-results)
+- [🏗️ System Architecture](#-system-architecture)
+- [🔍 Detection Rules](#-detection-rules-10-total)
+- [📈 Validation Results](#-validation-results)
+- [🎬 Incident Walkthrough](#-incident-walkthrough-ssh-brute-force-attack)
+- [💡 What You'll Learn](#-what-youll-learn)
+- [📁 Project Structure](#-project-structure)
+- [🚀 Next Steps](#-next-steps-future-phases)
+- [📊 For Interview Discussions](#-for-interview-discussions)
 
 ---
 

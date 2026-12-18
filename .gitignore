@@ -1,40 +1,29 @@
-# Docker volumes and runtime
-wazuh-api-ssl/
-wazuh-etc/
-wazuh-var/
-wazuh-indexer-data/
-wazuh-dashboard-ssl/
-
-# Logs directory
-logs/*.log
-logs/*.json
-
-# Python
+﻿# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
-.Python
+
+# Python environments
+.env
+.venv
 env/
 venv/
-.env
+ENV/
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
 
-# OS
+# Project specific
+siem/siem.db
+*.db
+logs/
+*.log
+temp/
 .DS_Store
 Thumbs.db
 
-# Docker
-.docker/
-
-# Sensitive
-.claude/settings.local.json
-secrets/
-*.pem
-*.key
+# OS
+*.exe
