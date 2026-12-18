@@ -8,9 +8,7 @@
 
 > **A production-quality SIEM built from scratch** to understand real security detection workflows. Not just "installed Wazuh"—this is a fully functional detection engine with 10 Sigma-inspired rules, real-time dashboard, and comprehensive incident response procedures.
 
-**Portfolio Project | Month 1 Foundations | Cybersecurity Career Track**
-
-**⭐ Star this repo if you find it useful!** | **📧 Contact:** [@TayyabAkhtar786](https://github.com/TayyabAkhtar786)
+**⭐ Star this repo if you find it useful!** | **Built by** [@TayyabAkhtar786](https://github.com/TayyabAkhtar786)
 
 ---
 
@@ -97,30 +95,70 @@ python -m siem.detector
 
 ### Dashboard Showing Real-Time Detection
 
-![Dashboard Header](https://via.placeholder.com/1200x300?text=SIEM+Dashboard+Header)
+The SIEM dashboard displays real-time security alerts with a professional dark-mode interface:
 
+**Dashboard Overview:**
 ```
 ✓ 3 Alerts Generated (Attacks Detected)
-✓ 45 Logs Processed (5 Attack Scenarios)
+✓ 45 Logs Processed (5 Attack Scenarios)  
 ✓ 5 Active Detection Rules (10 Total Available)
 ✓ System Status: RUNNING 🟢
+✓ API Endpoints Available (JSON output)
 ```
 
-### Alert Detection in Action
+**Key Metrics:**
+- **Total Alerts:** 3 (from live attack simulations)
+- **Total Logs:** 45 (from 5 attack scenarios)
+- **Rules Active:** 5 (5 more available, 10 total)
+- **Status:** RUNNING (Real-time monitoring active)
 
-![Recent Alerts](https://via.placeholder.com/1200x200?text=Real-Time+Alerts)
+### Real-Time Alert Detection
 
-| Severity | Rule | Detection | Status |
-|----------|------|-----------|--------|
-| 🔴 CRITICAL | MALWARE_SIGNATURE | Netcat backdoor detected | ✅ True Positive |
-| 🟡 MEDIUM | PRIVILEGE_ESCALATION | Sudo command execution | ✅ True Positive |
-| 🟠 HIGH | SSH_BRUTE_FORCE | 6 failed logins in 10 seconds | ✅ True Positive |
+**Recent Alerts Table (Live):**
+Detected attacks are displayed with timestamps, rule names, severity levels, and descriptions:
 
-### Statistics & Logging
+| Time | Rule | Severity | Detection |
+|------|------|----------|-----------|
+| 2026-12-18 05:37:56 | **MALWARE_SIGNATURE** | 🔴 CRITICAL | Potential backdoor command detected |
+| 2026-12-18 05:37:56 | **PRIVILEGE_ESCALATION** | 🟡 MEDIUM | User attempted sudo execution |
+| 2026-12-18 05:37:56 | **SSH_BRUTE_FORCE** | 🟠 HIGH | 6 failed logins for user 'admin' |
 
-![Statistics Panel](https://via.placeholder.com/1200x250?text=Alert+Statistics)
+**Key Features:**
+- Color-coded severity (🔴 CRITICAL, 🟡 MEDIUM, 🟠 HIGH)
+- Timestamp for each detection
+- Rule name and detection details
+- Auto-refresh every 10 seconds
 
-![Raw Logs](https://via.placeholder.com/1200x300?text=Raw+Syslog+Output)
+### Alert Statistics
+
+**Detection Rule Breakdown:**
+```
+MALWARE_SIGNATURE      ................. 1 alert  🔴
+PRIVILEGE_ESCALATION   ................. 1 alert  🟡
+SSH_BRUTE_FORCE        ................. 1 alert  🟠
+```
+
+Shows alert distribution across all 10 detection rules.
+
+### Raw Syslog Logs
+
+**Recent Log Messages (Last 50):**
+Displays all incoming syslog messages from attack simulations:
+
+```
+Dec 18 10:30:36 | firewall | fw_rules | Suspicious outbound: 10.0.1.50 -> 203.0.113.104:443...
+Dec 18 10:30:34 | dns | dnsmasq | Reconnaissance: Rapid DNS lookups from 203.0.113.103...
+Dec 18 10:30:30 | ids | snort | Service enumeration detected: HTTPS banner grab...
+Dec 18 10:30:28 | firewall | iptables | Port scan detected from 203.0.113.101...
+Dec 18 10:30:25 | server | sshd | Accepted password for admin from 198.51.100.50...
+Dec 18 10:30:23 | server | sshd | Accepted password for admin from 192.0.2.100...
+Dec 18 10:30:20 | webserver | httpd | POST /comment HTTP/1.1" Payload: <script>alert('XSS')</script>
+```
+
+Shows:
+- Timestamp, Host, Service, Message
+- Raw syslog format (RFC 3164)
+- Real attack patterns detected
 
 ---
 
@@ -538,15 +576,16 @@ MIT License - Use freely for learning and portfolios
 
 ---
 
-## 🎓 Author
+## 👨‍💻 Author
 
-Built as Month 1 of a 5-month cybersecurity portfolio  
-**Demonstrates:** Custom systems thinking, not vendor lock-in
+**Tayyab Akhtar** - Security Engineering
+
+Built to demonstrate custom SIEM architecture, detection engineering principles, and real-world incident response workflows.
 
 ---
 
 **Last Updated:** 2026-12-18  
 **Version:** Phase 2 Complete (10 rules, full validation)  
-**Status:** ✅ Production-Ready for Learning Labs
+**Status:** ✅ Production-Ready
 
-🚀 **Ready to show this to HR? This is what top 1% security engineers build.**
+**GitHub:** [@TayyabAkhtar786](https://github.com/TayyabAkhtar786)
