@@ -87,21 +87,34 @@ python -m siem.detector
 
 ## Live Demo Results
 
-### Dashboard Overview
+### Dashboard Showing Real-Time Detection
 
-Dashboard screenshot showing real-time metrics and status:
+The SIEM dashboard displays real-time security alerts with a professional dark-mode interface:
 
-![Dashboard Header - Add screenshot: screenshots/validation/01-dashboard-header.png]
+**Dashboard Overview:**
+<img width="950" height="246" alt="Screenshot 2026-12-18 105324" src="https://github.com/user-attachments/assets/0436ad95-3c49-4119-9b04-44870e6038f5" />
 
-Displays: 3 alerts, 45 logs, 5 active rules, system running status.
+```
+
+- 3 Alerts Generated (Attacks Detected)
+- 45 Logs Processed (5 Attack Scenarios)  
+- 5 Active Detection Rules (10 Total Available)
+- System Status: RUNNING
+- API Endpoints Available (JSON output)
+```
+
+**Key Metrics:**
+- Total Alerts: 3 (from live attack simulations)
+- Total Logs: 45 (from 5 attack scenarios)
+- Rules Active: 5 (5 more available, 10 total)
+- Status: RUNNING (Real-time monitoring active)
 
 ### Real-Time Alert Detection
 
-Recent alerts with detected attacks:
+**Recent Alerts Table (Live):**
+Detected attacks are displayed with timestamps, rule names, severity levels, and descriptions:
+<img width="451" height="268" alt="Screenshot 2026-12-18 105350" src="https://github.com/user-attachments/assets/797c6fc8-9295-4697-8528-f26f7381ca25" />
 
-![Recent Alerts - Add screenshot: screenshots/validation/02-recent-alerts.png]
-
-Detected attacks displayed with timestamps, rule names, severity levels, and descriptions:
 
 | Time | Rule | Severity | Detection |
 |------|------|----------|-----------|
@@ -117,24 +130,38 @@ Detected attacks displayed with timestamps, rule names, severity levels, and des
 
 ### Alert Statistics
 
-Statistics panel showing detection breakdown:
+**Detection Rule Breakdown:**
+<img width="460" height="251" alt="Screenshot 2026-12-18 105405" src="https://github.com/user-attachments/assets/ab1540ab-d984-442f-9833-54186bf7a2c6" />
 
-![Alert Statistics - Add screenshot: screenshots/validation/03-alert-statistics.png]
+```
 
-Shows alert distribution:
-- MALWARE_SIGNATURE: 1 alert
-- PRIVILEGE_ESCALATION: 1 alert
-- SSH_BRUTE_FORCE: 1 alert
+MALWARE_SIGNATURE      ................. 1 alert
+PRIVILEGE_ESCALATION   ................. 1 alert
+SSH_BRUTE_FORCE        ................. 1 alert
+```
+
+Shows alert distribution across all 10 detection rules.
 
 ### Raw Syslog Logs
 
-Raw log viewer showing all incoming messages:
+**Recent Log Messages (Last 50):**
+Displays all incoming syslog messages from attack simulations:
+<img width="939" height="475" alt="Screenshot 2026-12-18 105425" src="https://github.com/user-attachments/assets/209eab6e-ebd3-4b06-ba31-4ebbdf30263d" />
 
-![Raw Logs - Add screenshot: screenshots/validation/04-raw-logs.png]
 
-Displays recent syslog messages with:
-- Timestamp, Host, Service
-- Full message content
+```
+Dec 18 10:30:36 | firewall | fw_rules | Suspicious outbound: 10.0.1.50 -> 203.0.113.104:443...
+Dec 18 10:30:34 | dns | dnsmasq | Reconnaissance: Rapid DNS lookups from 203.0.113.103...
+Dec 18 10:30:30 | ids | snort | Service enumeration detected: HTTPS banner grab...
+Dec 18 10:30:28 | firewall | iptables | Port scan detected from 203.0.113.101...
+Dec 18 10:30:25 | server | sshd | Accepted password for admin from 198.51.100.50...
+Dec 18 10:30:23 | server | sshd | Accepted password for admin from 192.0.2.100...
+Dec 18 10:30:20 | webserver | httpd | POST /comment HTTP/1.1" Payload: <script>alert('XSS')</script>
+```
+
+Shows:
+- Timestamp, Host, Service, Message
+- Raw syslog format (RFC 3164)
 - Real attack patterns detected
 
 ---
